@@ -23,7 +23,7 @@ web/static/         the interface
   js/api.js ui.js dates.js   helpers
   js/editors.js     dialogs for assignments, classes, blocks, exams, sessions
   js/views/         one file per screen
-  css/              base.css (shared), views.css, subjects.css, import.css
+  css/              base.css (shared), views.css, subjects.css, import.css, polish.css
 web/tests/          pytest, including browser tests
 web/data/           your database and files (ignored by Git)
 ```
@@ -36,6 +36,8 @@ web/data/           your database and files (ignored by Git)
 4. **Replies.** Saves return `{"item"?: ..., "change": change.summary()}`. Errors are `{"error": "sentence", "fields": {"name": "sentence"}}`, raised with `validation.fail(status, message, fields=...)`.
 5. **New ids** come from the browser (`newId()`), once per form, and the server ignores a repeat.
 6. **Text only.** Build elements with `h()`. Never `innerHTML`. No inline styles in HTML (the security policy blocks them); `h(..., {style: {...}})` is fine.
+
+The final stylesheet, `polish.css`, supplies the dashboard styling and responsive refinements. Screen behavior remains in the JavaScript views.
 
 ## Interface helpers
 

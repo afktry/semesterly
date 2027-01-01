@@ -7,7 +7,7 @@ A study planner for college students. When you have a free hour between classes,
 The hosted app uses Google sign-in and private Supabase planner storage.
 For local development and storage details, see [Accounts and cloud setup](docs/ACCOUNTS_AND_CLOUD.md).
 
-![Today, with a suggested new time for a clashing session](docs/screenshots/today.png)
+![Semesterly Today dashboard](docs/screenshots/today.png)
 
 ## The problem
 
@@ -33,13 +33,11 @@ Deadlines, timetables and personal commitments live in different apps. A calenda
 - Timetable import with a review step, plus full manual setup
 - Undo for changes to the plan
 
-| Add an assignment | See it in the week |
-|---|---|
-| ![The Add assignment form](docs/screenshots/add.png) | ![The lab report on Friday in the week view](docs/screenshots/added.png) |
+## Interface
 
-| Week | Focus timer |
-|---|---|
-| ![Week view](docs/screenshots/week.png) | ![Focus timer on a phone-sized screen](docs/screenshots/focus.png) |
+The Today dashboard highlights the next action, with classes and deadlines close at hand. The weekly calendar shows planned work alongside classes. Screenshots use sample data.
+
+![Weekly calendar](docs/screenshots/week.png)
 
 ## Run it on Windows
 
