@@ -10,12 +10,11 @@ import { suggestion } from "../suggestion.js";
 export async function render(main) {
   const [t, subjects] = await Promise.all([get("/today"), get("/subjects")]);
   main.append(h("div", { class: "page-head today-heading" }, h("div", {},
-    h("p", { class: "heading-label" }, "Your study dashboard"),
-    h("h1", {}, "Today"), h("p", { class: "heading-date" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`)),
-    h("div", { class: "heading-art", "aria-hidden": "true" }, h("span"), h("span"), h("span"))));
+    h("p", { class: "heading-label" }, "Daily overview"),
+    h("h1", {}, "Today"), h("p", { class: "heading-date" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`))));
 
   for (const hday of t.holidays) main.append(h("div", { class: "notice good row apart" },
-    h("span", {}, h("strong", {}, hday.title), hday.end_date === t.date ? " · No classes today" : ` · No classes through ${sayDate(hday.end_date)}`),
+    h("span", {}, h("strong", {}, hday.title), hday.end_date === t.date ? " Â· No classes today" : ` Â· No classes through ${sayDate(hday.end_date)}`),
     button("Edit", () => openItem(hday), { class: "small", "aria-label": `Edit ${hday.title}` })));
   if (!subjects.length) {
     main.append(empty("Start with your timetable", "Add your classes once, then add what is due. Semesterly finds the free time in between and helps you decide what to do first.",
@@ -61,7 +60,7 @@ function actions(t) {
       n > 0 && button("Move up", move(n, -1), { class: "small quiet", "aria-label": `Move up: ${a.title}`, "data-keep": `up-${a.assignment_id}` }),
       n < ids.length - 1 && button("Move down", move(n, 1), { class: "small quiet", "aria-label": `Move down: ${a.title}`, "data-keep": `down-${a.assignment_id}` }))));
   const rest = t.actions.slice(5);
-  return h("section", { class: "card" }, h("div", { class: "row apart" }, h("h2", {}, "What to do first"),
+  return h("section", { class: "card priority-card" }, h("div", { class: "row apart" }, h("h2", {}, "What to do first"),
     t.own_order && button("Use suggested order", async () => { await put("/today/order", { ids: [] }); await refresh(); }, { class: "small quiet" })),
     h("ul", { class: "list actions" }, t.actions.slice(0, 5).map(row)),
     rest.length ? h("details", {}, h("summary", {}, `${rest.length} more`), h("ul", { class: "list actions" }, rest.map((a, n) => row(a, n + 5)))) : "");
@@ -78,7 +77,7 @@ function nextClass(c, resume) {
 const WORD = { class: "Class", busy: "Personal", exam: "Exam", session: "Work" };
 function schedule(items) {
   return h("section", { class: "card" }, h("h2", {}, "Today's plan"), items.length ? h("ul", { class: "list" }, items.map((i) => h("li", {},
-    h("span", { class: "when num small" }, i.periods ? [h("time", {}, sayTime(i.start)), " – ", h("time", {}, sayTime(i.end))] : i.start ? sayTime(i.start) : "All day"), h("div", { class: "grow" },
+    h("span", { class: "when num small" }, i.periods ? [h("time", {}, sayTime(i.start)), " â€“ ", h("time", {}, sayTime(i.end))] : i.start ? sayTime(i.start) : "All day"), h("div", { class: "grow" },
       h("button", { class: "link", type: "button", onclick: () => openItem(i) }, i.title), " ", badge(i.done ? "Done" : WORD[i.kind], i.done ? "good" : `kind-${i.kind}`)))))
     : h("p", { class: "muted" }, "Nothing planned today."));
 }

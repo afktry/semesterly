@@ -225,12 +225,18 @@ def redirect_page(request: Request):
     target = escape(setting("SEMESTERLY_PUBLIC_ORIGIN").rstrip("/") + "/api/account/google-redirect", quote=True)
     page = HTMLResponse(f"""<!doctype html><html><head><title>Semesterly sign-in</title>
     <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/design.css">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <script src="https://accounts.google.com/gsi/client" async defer></script></head>
-    <body><main class="card account-screen"><h1>Sign in to Semesterly</h1>
+    <body class="signin-page"><main class="card account-screen signin-card">
+    <div class="signin-brand"><img src="/icon.svg" width="32" height="32" alt=""> Semesterly</div>
+    <div class="signin-intro"><p class="signin-eyebrow">Student planner</p>
+    <h1>Your semester, organized.</h1>
+    <p>Bring your timetable, assignments and study plans together in one place.</p></div>
     <div id="g_id_onload" data-client_id="{client_id}" data-login_uri="{target}"
       data-ux_mode="redirect" data-nonce="{nonce}"></div>
     <div class="g_id_signin" data-type="standard" data-text="continue_with"></div>
+    <p class="signin-note">Sign in with Google to access your saved planner.</p>
     </main></body></html>""")
     page.set_cookie(NONCE, nonce, max_age=600, httponly=True, secure=True, samesite="none",
                     path="/api/account/google-redirect")
