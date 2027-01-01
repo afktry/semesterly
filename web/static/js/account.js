@@ -19,7 +19,7 @@ async function googleLogin(box, first, googleOnly) {
   try {
     const options = await get("/account/google");
     if (!options.configured || !box.isConnected) return;
-    box.textContent = "Loading Google sign-in…";
+    box.textContent = "Loading Google sign-in";
     googleReady ??= new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "https://accounts.google.com/gsi/client";

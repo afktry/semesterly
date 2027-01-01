@@ -49,7 +49,7 @@ export async function refresh({ focus = false } = {}) {
   if (focus) {
     main.replaceChildren(h("div", { class: "page", role: "status", "aria-live": "polite" },
       h("h1", {}, SCREENS[screen][0] || "Import timetable"),
-      h("p", { class: "muted" }, "Loadingâ€¦")));
+      h("p", { class: "muted" }, "Loading")));
     window.scrollTo(0, 0);
   }
   try {
@@ -65,7 +65,7 @@ export async function refresh({ focus = false } = {}) {
   const keep = main.contains(document.activeElement) && document.activeElement.dataset.keep;
   main.replaceChildren(page);
   if (keep) main.querySelector(`[data-keep="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true });
-  document.title = `${SCREENS[screen][0] || "Import timetable"} Â· Semesterly`;
+  document.title = `${SCREENS[screen][0] || "Import timetable"} - Semesterly`;
   if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, scroll);
   main.dataset.ready = String(ticket);      // lets the browser tests know drawing has finished
 }
