@@ -1,6 +1,6 @@
 // Starts the app, switches between screens and refreshes them after a change.
 import { get, post, ApiError } from "./api.js";
-import { setClock } from "./dates.js";
+import { setClock, today, nowTime, sayLongDay, sayTime } from "./dates.js";
 import { h, button, closeDialogs, toast } from "./ui.js";
 import { openNewAssignment } from "./editors.js";
 import { startReminders, checkReminders, openReminders } from "./reminders.js";
@@ -49,7 +49,7 @@ export async function refresh({ focus = false } = {}) {
   if (focus) {
     main.replaceChildren(h("div", { class: "page", role: "status", "aria-live": "polite" },
       h("h1", {}, SCREENS[screen][0] || "Import timetable"),
-      h("p", { class: "muted" }, "Loading…")));
+      h("p", { class: "muted" }, "Loadingâ€¦")));
     window.scrollTo(0, 0);
   }
   try {
@@ -65,7 +65,7 @@ export async function refresh({ focus = false } = {}) {
   const keep = main.contains(document.activeElement) && document.activeElement.dataset.keep;
   main.replaceChildren(page);
   if (keep) main.querySelector(`[data-keep="${CSS.escape(keep)}"]`)?.focus({ preventScroll: true });
-  document.title = `${SCREENS[screen][0] || "Import timetable"} · Semesterly`;
+  document.title = `${SCREENS[screen][0] || "Import timetable"} Â· Semesterly`;
   if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); } else window.scrollTo(0, scroll);
   main.dataset.ready = String(ticket);      // lets the browser tests know drawing has finished
 }
@@ -106,6 +106,19 @@ function catchUp() {
     || (main.contains(document.activeElement) && document.activeElement.matches("input, select, textarea"));
   if (!busy && ["today", "calendar"].includes(where().screen)) refresh();
 }
+// Update the displayed minute without redrawing the planner or interrupting edits.
+function updateTodayClock() {
+  const clock = document.getElementById("today-clock");
+  if (!clock) return;
+  const date = today();
+  const label = `${sayLongDay(date)}, ${sayTime(nowTime())}`;
+  if (clock.textContent !== label) clock.textContent = label;
+  if (clock.dataset.date !== date) catchUp();
+}
+setInterval(updateTodayClock, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateTodayClock();
+});
 document.addEventListener("visibilitychange", catchUp);
 setInterval(catchUp, 5 * 60 * 1000);
 
