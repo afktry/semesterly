@@ -1,0 +1,44 @@
+/* Theme colors are shared by the planner, dialogs and calendar. */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111b20;
+  --card: #1b292f;
+  --ink: #e5efed;
+  --muted: #a8bcbf;
+  --line: #33464d;
+  --line-strong: #607980;
+  --brand: #168775;
+  --brand-dark: #9de4d0;
+  --brand-soft: #25473f;
+  --marker: #f3cd68;
+  --danger: #ffaaa1;
+  --danger-soft: #482b2c;
+  --warn: #f5cd84;
+  --warn-soft: #413720;
+  --class: #263b50;
+  --busy: #303c43;
+  --session: #23463c;
+  --exam: #403450;
+  --deadline: #492d31;
+  --shadow: 0 4px 18px rgb(0 0 0 / .24);
+}
+:root[data-theme="dark"] body { background: radial-gradient(ellipse at 90% 0%, #1a3030 0%, transparent 38%), var(--paper); }
+:root[data-theme="dark"] .top { background: rgb(27 41 47 / .96); }
+:root[data-theme="dark"] .col.is-today { background-color: #203236; }
+:root[data-theme="dark"] .item.busy { background: repeating-linear-gradient(135deg, var(--busy) 0 8px, #38464e 8px 10px); }
+:root[data-theme="dark"] .btn.primary { background: linear-gradient(135deg, #087767, #075849); color: white; }
+:root[data-theme="dark"] .btn.primary:hover { background: #075849; }
+:root[data-theme="dark"] .marked { color: #172d30; }
+:root[data-theme="dark"] .badge.sample, :root[data-theme="dark"] #bell.has,
+:root[data-theme="dark"] .now span, :root[data-theme="dark"] .toast { color: #172d30; }
+:root[data-theme="dark"] .toast .btn { color: #172d30; border-color: #607980; }
+:root[data-theme="dark"] .toast.bad { background: #482b2c; color: var(--danger); }
+.theme-toggle { white-space: nowrap; }
+@media (max-width: 760px) {
+  .theme-toggle { padding-inline: 6px; font-size: .8rem; }
+}
+/* A filtered header creates a containing block for the fixed mobile navigation. */
+@media (max-width: 760px) {
+  .top { backdrop-filter: none; }
+}

@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Semesterly</title>
+  <script src="/js/theme.js"></script>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/views.css">
   <link rel="stylesheet" href="/css/subjects.css">
   <link rel="stylesheet" href="/css/polish.css">
   <link rel="stylesheet" href="/css/import.css">
+  <link rel="stylesheet" href="/css/theme.css">
   <script type="module" src="/js/account.js"></script>
 </head>
 <body>
@@ -17,6 +19,7 @@
   <header class="top">
     <a class="brand" href="#/today"><img src="/icon.svg" alt="" width="28" height="28">Semesterly</a>
     <nav id="nav" aria-label="Main"></nav>
+    <button id="theme-toggle" class="btn quiet theme-toggle" type="button" aria-label="Switch color theme"></button>
     <div class="top-actions" hidden>
       <button id="focus-pill" class="pill" type="button" hidden></button>
       <button id="bell" class="btn quiet" type="button" aria-haspopup="dialog">Reminders</button>

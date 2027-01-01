@@ -26,17 +26,9 @@ export async function render(main) {
 
   const left = h("div", { class: "stack-lg" }), right = h("aside", { class: "stack-lg", "aria-label": "Your day" });
   main.append(h("div", { class: "today" }, left, right));
-  if (t.free_now) left.append(freeNow(t.free_now));
   if (t.replan.length) left.append(replan(t.replan));
   left.append(actions(t));
   right.append(nextClass(t.next_class, t.classes_resume), schedule(t.schedule), deadlines(t.deadlines, t.exams), shelf(t.grown));
-}
-
-function freeNow(free) {
-  return h("section", { class: "free" },
-    h("h2", {}, `You are free for ${sayMinutes(free.minutes)}`), h("p", {}, `Until ${sayTime(free.until)}, then ${free.then}.`),
-    free.fits.length ? h("div", { class: "stack" }, h("p", {}, "You could finish one of these:"), h("div", { class: "row" }, free.fits.map((f) =>
-      button(`${f.title}, about ${sayMinutes(f.minutes)}`, () => openStart(f), { class: "small" })))) : h("p", { class: "muted" }, "Nothing on your list is short enough for this gap. Add smaller steps to an assignment to use it."));
 }
 
 function replan(sessions) {

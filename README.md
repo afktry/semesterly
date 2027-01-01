@@ -32,6 +32,7 @@ Deadlines, timetables and personal commitments live in different apps. A calenda
 - Subject pages with a syllabus checklist, notes, links and private PDF or Word files
 - Timetable import with a review step, plus full manual setup
 - Undo for changes to the plan
+- Light and dark themes, with a saved preference on each device
 
 ## Interface
 
