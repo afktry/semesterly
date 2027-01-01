@@ -15,6 +15,12 @@ export async function checkReminders() {
   const fresh = current.filter((r) => !r.seen && !alerted.has(r.key));
   if (!fresh.length) return;
   fresh.forEach((r) => alerted.add(r.key));
+  try {
+    if (localStorage.getItem("semesterly-alerts") === "yes" && Notification.permission === "granted") {
+      const notice = new Notification("Semesterly", {body: "Open your planner to review new reminders.", tag: "semesterly"});
+      notice.onclick = () => { window.focus(); openReminders(); notice.close(); };
+    }
+  } catch { /* In-app reminders still work without desktop notification support. */ }
   if (fresh.length > 2) toast(`You have ${fresh.length} new reminders`, { action: "Show", onaction: openReminders });
   else for (const r of fresh) toast(`${r.missed ? "While you were away: " : ""}${r.title}. ${r.message}`, { action: "Open", onaction: openReminders });
   await post("/reminders/seen", { keys: fresh.map((r) => r.key) }).catch(() => {});

@@ -126,7 +126,7 @@ async def database_error(request, exc):
 
 
 # Routes are matched top to bottom, and each file holds one part of the app.
-for name in ("subjects", "materials", "timetable", "assignments", "calendar", "today", "system"):
+for name in ("subjects", "materials", "timetable", "assignments", "calendar", "today", "system", "tools"):
     if (Path(__file__).parent / "routes" / f"{name}.py").exists():
         app.include_router(import_module(f".routes.{name}", __package__).router)
 

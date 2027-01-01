@@ -39,6 +39,12 @@ The screenshots use invented sample data from a local instance. Hosted users sig
 
 ![Weekly calendar](docs/screenshots/week.png)
 
+## Optional tools
+
+Open **Student tools** from Today or Settings for exam revision, attendance estimates, personal logs, expenses, weekly AI news and desktop reminders. Saved entries follow the planner account. See [setup and limitations](docs/ROADMAP.md).
+
+Drag a planned work session in Week view and confirm the new time. The assignment deadline stays fixed. In Subjects, use **Search inside files** to search a DOCX or the first 50 pages of a text PDF.
+
 ## Planning settings
 
 Settings keeps reminder preferences and the usual work-session length available. Time-zone and weekday/weekend study-hour controls are hidden from the interface. Existing values remain in the planner settings and continue to guide scheduling.
@@ -70,7 +76,7 @@ Course names and slot times are not included, because this project has no verifi
 
 - Local password accounts stay on the computer. Hosted Google accounts use Supabase.
 - Hosted document uploads are limited to 4 MB. Existing local uploads need to be uploaded again to the hosted app.
-- Reminders appear only while the app is open in the browser.
+- Browser alerts require an open tab. Local email delivery needs a scheduled task and SMTP settings.
 - Live OpenRouter tests reached preview for a six-class table, a six-class grid and a 27-class VIT-style sample. The reader recognizes matching highlighted grids and groups each class with its original day and time labels. Free providers can be slow or unavailable. A timer shows elapsed time, and you can stop waiting or retry with the same picture. Review the rows before saving. Automated tests use simulated replies.
 - No student has tried it yet. The plan for that is in [docs/STUDENT_TRIAL.md](docs/STUDENT_TRIAL.md).
 - Marking something submitted is your own record. Nothing is uploaded to a college portal.

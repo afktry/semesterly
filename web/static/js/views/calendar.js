@@ -1,9 +1,9 @@
 // Week, month and agenda. All three draw the same items from the server.
-import { get } from "../api.js";
+import { get, patch } from "../api.js";
 import { addDays, addMonths, dayNumber, DAYS, firstOfMonth, monday, nowTime, sayDay, sayLongDay, sayMonth, sayTime, today, toMinutes, toTime } from "../dates.js";
 import { calendarLimit, firstCalendarDate } from "../dates.js";
-import { h, badge, button, input } from "../ui.js";
-import { refresh } from "../app.js";
+import { h, badge, button, input, toast, confirm } from "../ui.js";
+import { refresh, saved } from "../app.js";
 import { openAddOn, openBusy, openClass, openExam, openItem, openHoliday } from "../editors.js";
 
 const WORD = { class: "Class", busy: "Personal", exam: "Exam", session: "Work", deadline: "Due", holiday: "No classes" };
@@ -110,12 +110,41 @@ function weekGrid(start, selected, items) {
   const hours = Array.from({ length: (last - first) / 60 }, (_, n) => first + n * 60);
   const height = { height: `${(last - first) * SCALE}px`, "--hour": `${60 * SCALE}px` };
 
-  const column = (d, n) => h("div", { class: `col${d === today() ? " is-today" : ""}`, style: height, onclick: (e) => {
+  let moving;
+  async function drop(event, date) {
+    event.preventDefault();
+    if (!moving || !inRange(date)) return;
+    const { session, offset } = moving;
+    moving = null;
+    const y = event.clientY - event.currentTarget.getBoundingClientRect().top - offset;
+    const minute = first + Math.round(y / SCALE / 5) * 5;
+    if (minute < 0 || minute + session.minutes > 1440) {
+      toast("Choose a time within one day.", { error: true });
+      return;
+    }
+    const time = toTime(minute);
+    if (!await confirm("Move work session?", session.title + " on " + sayLongDay(date) + " at " + sayTime(time) + ". The deadline stays fixed.", "Move session")) return;
+    try {
+      const result = await patch("/sessions/" + session.id, { date, time, minutes: session.minutes });
+      await saved("Work session moved", result);
+    } catch (error) { toast(error.problems?.join(" ") || error.message, { error: true }); }
+  }
+  const column = (d, n) => h("div", { class: `col${d === today() ? " is-today" : ""}`, style: height,
+    ondragover: e => { if (moving && inRange(d)) e.preventDefault(); },
+    ondrop: e => drop(e, d), onclick: (e) => {
     if (e.target !== e.currentTarget || !inRange(d)) return;
     const minute = first + Math.floor(e.offsetY / SCALE / 30) * 30;
     openAddOn(d, toTime(Math.max(0, Math.min(1410, minute))));
   } }, columns[n].map(({ i, from, to, lane, count }) => h("button", {
     type: "button", class: `${classes(i)}${to - from < 45 ? " short" : ""}`, onclick: () => openItem(i),
+    draggable: i.kind === "session" && !i.done ? "true" : "false",
+    ondragstart: e => {
+      if (i.kind !== "session" || i.done) return e.preventDefault();
+      moving = { session: i, offset: e.clientY - e.currentTarget.getBoundingClientRect().top };
+      e.dataTransfer.setData("text/plain", "Work session");
+      e.dataTransfer.effectAllowed = "move";
+    },
+    ondragend: () => { moving = null; },
     style: { ...subjectColor(i), top: `${(from - first) * SCALE}px`, height: `${Math.max(24, (to - from) * SCALE - 2)}px`, left: `${(lane / count) * 100}%`, width: `calc(${100 / count}% - 3px)` },
   }, h("span", { class: i.periods ? "kind num lab-range" : "kind num" }, i.periods ? [h("time", {}, sayTime(i.start)), " – ", h("time", {}, sayTime(i.end))]
     : i.kind === "deadline" ? (i.done ? "Submitted" : `Due ${sayTime(i.start).replace(":00", "")}`) : `${state(i) || WORD[i.kind]}, ${sayTime(i.start)}`), " ", h("span", { class: "name" }, i.title), " ",

@@ -22,10 +22,13 @@ function connectionCheck() {
 }
 
 export async function render(main) {
-  const [s, changes] = await Promise.all([get("/settings"), get("/changes")]);
+  const [s, changes, account] = await Promise.all([get("/settings"), get("/changes"), get("/account")]);
   const count = (label, name, value, hint) => field(label, input(name, { type: "number", required: true, value }), { hint });
 
   main.append(h("h1", {}, "Settings"),
+    h("section", { class: "card" }, h("h2", {}, "Student tools"),
+      h("p", {}, "Revision plans, attendance estimates, weekly tech news and personal logs."),
+      h("div", {}, h("a", {class:"btn", href:"#/tools"}, "Open student tools"))),
     h("section", { class: "card" }, h("h2", {}, "Planning"), form({
       submit: "Save settings",
       body: [
@@ -41,9 +44,9 @@ export async function render(main) {
     h("section", { class: "card" }, h("h2", {}, "Recent changes"), changes.length ? h("ul", { class: "list" }, changes.map((c) => h("li", {}, h("span", { class: "grow" }, c.label, " ", h("span", { class: "muted small" }, c.at.replace("T", " "))),
       button("Undo", () => undo(c.id), { class: "small", "aria-label": `Undo: ${c.label}` })))) : h("p", { class: "muted" }, "Changes you make show up here, so you can undo them.")),
     h("section", { class: "card" }, h("h2", {}, "Account and storage"),
-      h("p", {}, "Cloud sync is off. This computer stores each account’s planner and files. To back up all accounts, stop Semesterly and copy the entire web/data folder to a private location."),
-      h("div", {}, button("Manage local account", () => document.querySelector("#account").click())),
-      connectionCheck(),
+      h("p", {}, account.cloud ? "Your planner and saved Student tools entries sync through Supabase." : "Cloud sync is off. This computer stores each account’s planner and files. To back up all accounts, stop Semesterly and copy the entire web/data folder to a private location."),
+      h("div", {}, button(account.cloud ? "Manage account" : "Manage local account", () => document.querySelector("#account").click())),
+      !account.cloud && connectionCheck(),
       s.sample && h("div", {}, button("Remove sample subjects", async () => {
         if (await confirm("Remove sample subjects?", "This also removes any assignments, exams and files you added to them. Your own subjects stay.", "Remove")) await saved("Removed the sample subjects", await del("/sample"));
       }, { class: "danger" }))));

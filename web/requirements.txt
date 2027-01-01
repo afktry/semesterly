@@ -9,3 +9,5 @@ pillow==13.0.0
 tzdata==2026.6
 google-auth[requests]==2.63.7
 itsdangerous==2.2.0
+pypdf==7.4.2
+defusedxml==0.7.1

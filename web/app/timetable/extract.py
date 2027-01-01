@@ -61,6 +61,9 @@ def reader():
     """What can read pictures right now: 'test', 'openrouter', or 'off' with the reason."""
     if os.environ.get("SEMESTERLY_FIXTURE_PROVIDER") == "1":
         return {"mode": "test", "model": "", "reason": ""}
+    local = setting("OLLAMA_MODEL")
+    if local and not setting("SEMESTERLY_PUBLIC_ORIGIN") and not os.environ.get("VERCEL"):
+        return {"mode": "ollama", "model": local, "reason": ""}
     model, key = setting("OPENROUTER_MODEL") or DEFAULT_MODEL, setting(api_key_name())
     reason = ""
     if not is_free(model):
@@ -195,6 +198,21 @@ def ask(jpeg, expected=None):
         "temperature": 0,
         "max_tokens": 8000,
     }
+    if reader()["mode"] == "ollama":
+        try:
+            with httpx.Client(trust_env=False, timeout=120) as client:
+                response = client.post("http://127.0.0.1:11434/api/chat", json={
+                    "model": body["model"], "stream": False,
+                    "format": SHEET_SCHEMA if expected else SCHEMA,
+                    "messages": [{"role": "user", "content": body["messages"][0]["content"][0]["text"],
+                                  "images": [base64.b64encode(jpeg).decode()]}]})
+                response.raise_for_status()
+                answer = response.json()["message"]["content"]
+                if not isinstance(answer, str):
+                    raise ValueError()
+                return answer
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            fail(503, "Check that Ollama is running with the configured vision model. No hosted fallback was used.")
     deadline, reply = time.monotonic() + SECONDS, bytearray()
     headers = {"Authorization": f"Bearer {setting(api_key_name())}"}
     # A second selection can recover from an unavailable or overloaded provider.

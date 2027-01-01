@@ -215,8 +215,20 @@ async function materialCard(s, assignments, all, query) {
   filter.addEventListener("change", changed);
 
   await show();
+  const files = all.resources.filter(r => r.kind === "file");
+  const documentSearch = button("Search inside files", () => {
+    const matches = h("div", {class:"stack", role:"status"});
+    dialog("Search inside files", form({submit:"Search document", body:[
+      field("Document", select("file", files.map(f => [f.id, f.title]))),
+      field("Find text", input("query", {maxlength:150}), {hint:"DOCX or the first 50 PDF pages. Up to 10 matches."})
+    ], onsave: async d => {
+      matches.replaceChildren();
+      const hits = await post("/tools/search/" + d.file, {query:d.query});
+      matches.replaceChildren(...(hits.length ? hits.map(t => h("p", {class:"prewrap"}, t)) : ["No matches."]));
+    }}), matches);
+  }, {class:"small"});
   const anything = all.resources.length > 0 || search.value || wanted;
-  return section("Study materials", [add("Add note", "note"), add("Add link", "link"), add("Add file", "file")],
+  return section("Study materials", [add("Add note", "note"), add("Add link", "link"), add("Add file", "file"), ...(files.length ? [documentSearch] : [])],
     anything ? [h("div", { class: "cols", role: "search" }, field("Search titles, notes and topics", search), field("Show", filter)), status, results]
       : h("p", { class: "muted" }, "Nothing saved yet. Keep notes, links, and PDF or Word files for this subject here."));
 }

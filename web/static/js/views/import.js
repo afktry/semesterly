@@ -130,7 +130,9 @@ function pictureCard({ mode, model }) {
     drawChosen();
   });
 
-  const warning = mode === "test"
+  const warning = mode === "ollama"
+    ? h("p", {class:"notice"}, "This image will be read by Ollama on the Semesterly server using " + model + ".")
+    : mode === "test"
     ? h("p", { class: "notice" }, badge("Test mode", "sample"), " Your picture is not sent anywhere. Semesterly will show made-up classes.")
     : h("div", { class: "notice stack" }, h("p", {}, h("strong", {}, "Before you send it: "), `a smaller copy of this picture goes over the internet to OpenRouter (openrouter.ai), which passes it to ${model === "openrouter/free" ? "whichever free AI model is available" : `the free AI model ${model}`}. They may keep it or use it to train their models.`),
       h("p", {}, "Crop out your name, photo and registration number first. Semesterly removes hidden details such as location, and does not save the picture."));
@@ -295,7 +297,7 @@ function placeFields(loaded) {
     }));
     return field(label, el);
   };
-  const fields = [pick("campus", "Campus"), pick("term", "Term")].filter(Boolean);
+  const fields = [pick("campus", "Campus"), pick("term", "University / term")].filter(Boolean);
   return fields.length > 0 && h("div", { class: "cols import-place" }, fields);
 }
 
@@ -429,7 +431,7 @@ function listsCard(loaded) {
   const result = draft.listResult;
   const box = h("details", { class: "card", open: draft.listOpen }, h("summary", {}, `Course names and slot timings${lines.length ? "" : " (optional)"}`),
     h("div", { class: "stack" },
-      h("p", {}, "Load a file to match course codes with official names, and slot labels with times. Semesterly does not know VIT's lists and never guesses them. The file format is explained in web/sample_data/README.md."),
+      h("p", {}, "Load a file to match course codes with official names, and slot labels with times. Add a university column to separate schools that use the same course codes and term names. The file format is explained in web/sample_data/README.md."),
       lines.length ? h("ul", { class: "list" }, lines.map(([one, many, l]) => h("li", {}, h("div", { class: "grow" }, h("strong", {}, count(l.count, one, many)), h("p", { class: "muted" }, [l.campus, l.term, `from: ${l.source}`].filter(Boolean).join(", "))), badge(l.verified ? "Verified" : "Not verified", l.verified ? "good" : "warn"))))
         : h("p", { class: "muted" }, "No lists are loaded."),
       result && h("div", { role: "status", class: "stack" }, h("p", {}, `Loaded ${[count(result.counts.courses, "course", "courses"), count(result.counts.slots, "slot time", "slot times")].filter(Boolean).join(" and ") || "nothing"}.`),

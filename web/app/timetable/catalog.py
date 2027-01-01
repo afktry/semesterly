@@ -103,7 +103,13 @@ def load_file(conn, filename, text):
     good, problems = {"courses": [], "slots": []}, []
     for where, kind, raw in read_file(filename, text):
         try:
-            good[kind].append(clean_course(raw) if kind == "courses" else clean_slot(raw))
+            row = clean_course(raw) if kind == "courses" else clean_slot(raw)
+            university = str(raw.get("university") or "").strip()
+            if university:
+                row["term"] = university + " / " + row["term"]
+                if len(row["term"]) > 200:
+                    raise ValueError("university and term exceed 200 characters")
+            good[kind].append(row)
         except ValueError as problem:
             problems.append(f"{where}: {problem}.")
     # These tables are not part of the plan (they have no id), so they are saved

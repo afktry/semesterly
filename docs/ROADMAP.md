@@ -1,36 +1,29 @@
-# Roadmap
+# Optional tools and roadmap
 
-Items on this page are planned or under consideration. The free core planner stays useful without any of them.
+Open **Student tools** from Today or Settings. Saving an entry stores it in the current planner, including cloud storage for hosted users. Delete an entry from Saved entries. Up to 500 entries or 200,000 serialized characters fit in one planner's log.
 
-## Already built (moved out of roadmap)
+## Exam preparation
 
-- Hosted deployment on Vercel with Google Identity Services sign-in and per-account Supabase planner/file storage (interactive real-account and cross-device verification in progress).
-- Consecutive lab grouping, holidays and semester breaks.
+Choose a subject and load its syllabus or type one topic per line. Paste past questions one per line in the form `CAT 1 | Q3 Explain recursion`. Use a distinct paper name per sitting. Semesterly counts exact case-insensitive topic mentions across papers, shows matching lines, and spreads a first revision pass across days before the exam. Days without new topics are available for review. The daily allowance is a time budget. The saved plan is a reference list and does not reserve calendar slots.
 
-## First: find out whether students want it
+The optional AI button sends the topics and question lines to OpenRouter's free model pool. Remove personal information first. Check draft questions against the syllabus. Past mentions cannot predict future exams. Payments remain deferred pending [student trials](STUDENT_TRIAL.md).
 
-Run the trial in [STUDENT_TRIAL.md](STUDENT_TRIAL.md), then decide what to build next.
+## Student life
 
-## Exam prep (possible paid product)
+- Attendance uses confirmed totals and a percentage supplied by the student. Weighted labs, exemptions and college-specific rounding require separate checks.
+- Log sleep, meals and exercise by date. Budget entries track expenses in rupees with a current-month total.
+- Enable the seven-day AI news digest to read linked ScienceDaily stories in Student tools. The feed refreshes when the page opens. No email subscription is created.
+- Desktop alerts require notification permission and a running browser tab. The preference applies to this browser. Use the original in-app reminders on unsupported devices.
 
-- Build a revision plan from a student's own syllabus, earlier CAT and FAT papers, exam date and study time.
-- List recurring topics, each with a reference to the paper it came from.
-- Write draft practice questions, clearly labelled as AI drafts.
-- Show uncertainty when there are only a few papers. Never promise what will be in an exam.
-- Test demand before building payments.
+## Timetable and documents
 
-The optional week 4 experiment (an AI study plan or practice questions) belongs here. It was left out so the demo runs without credentials.
+- Add an optional `university` field to every course and slot row in the [catalog file](../web/sample_data/README.md). Select the combined university and term during review. Lists are supplied by the student.
+- For local timetable imports, run Ollama on the same machine as Semesterly and set `OLLAMA_MODEL` in the root .env to an installed local vision model. The reader uses the loopback Ollama chat endpoint. Hosted instances ignore this option. Test with a sample image before using personal data.
+- In the week calendar, drag unfinished work and confirm the new time. Use the existing move dialog on touch devices or for keyboard entry.
+- In a subject's study materials, choose Search inside files. Search returns up to ten snippets per document. Scans, legacy DOC files and PDF pages beyond 50 are excluded.
 
-## Later
+## Local email reminders
 
-- Push or email reminders. Today's reminders only appear while the app is open.
-- Reading timetables on the student's own computer with Ollama.
-- Other universities, each with its own course list.
-- Drag and drop for work sessions, as a shortcut for the buttons.
-- Search inside PDF and Word files.
+For a single-user installation only, configure the default local planner with `SEMESTERLY_MAIL_PROFILE=default` and set `SEMESTERLY_SMTP_HOST`, `SEMESTERLY_SMTP_USER`, `SEMESTERLY_SMTP_PASSWORD` and `SEMESTERLY_MAIL_TO` privately in .env. Use a mail account supporting SMTP over TLS on port 465. Messages include assignment names and due times. Check the recipient carefully.
 
-## Only if students ask
-
-- Attendance estimates, using confirmed records and the college's actual rules.
-- An opt-in weekly digest for B.Tech students, with a source for every item.
-- Sleep, food, fitness and budget tracking. Personal blocks already protect that time.
+Use Task Scheduler to run the project's `.venv\Scripts\python.exe` with the absolute path to `web\email_reminders.py` every five minutes without overlapping runs. The computer must be awake. Each run sends newly due reminders and records delivery after SMTP succeeds. No email is sent by default. Hosted background delivery and university-specific attendance rules remain future work.
