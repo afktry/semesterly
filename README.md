@@ -33,12 +33,20 @@ Deadlines, timetables and personal commitments live in different apps. A calenda
 - Timetable import with a review step, plus full manual setup
 - Undo for changes to the plan
 - Light and dark themes, with a saved preference on each device
+- A responsive interface with a clear Today priority list, consistent actions and a focused Google sign-in screen
+- Holiday notices and class times shown with clean, readable text
 
 ## Interface
 
-The Today dashboard highlights the next action, with classes and deadlines close at hand. The weekly calendar shows planned work alongside classes. Screenshots use sample data.
+The Today dashboard highlights the next action, with classes and deadlines close at hand. The weekly calendar shows planned work alongside classes. The interface uses restrained colors, readable type and consistent spacing in light and dark mode.
+
+The screenshots use invented sample data from a local instance. Hosted users sign in with Google to access their own planner.
 
 ![Weekly calendar](docs/screenshots/week.png)
+
+## Planning settings
+
+Settings keeps reminder preferences and the usual work-session length available. Time-zone and weekday/weekend study-hour controls are hidden from the interface. Existing values remain in the planner settings and continue to guide scheduling.
 
 ## Run it on Windows
 
@@ -87,6 +95,8 @@ A small Python server (FastAPI), one SQLite file, and plain HTML, CSS and JavaSc
 - **Why SQLite:** the whole plan is one file that needs no setup.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how the parts fit. [docs/WALKTHROUGHS.md](docs/WALKTHROUGHS.md) follows one click at a time through the code. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is planned and not built.
+
+The interface styles live in `web/static/css`, including shared design and theme styles. The browser tests cover responsive navigation and theme persistence.
 
 The font is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), under the SIL Open Font License. Semesterly is available under the [MIT License](LICENSE).
 
