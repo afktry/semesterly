@@ -139,7 +139,17 @@ export async function render(main) {
       h("p", {class:"hint"}, "Practice questions send the topics and past questions above to OpenRouter and a free model. Remove personal details first."),
       button("Generate AI practice questions", async () => {
         if (!topics.value.trim()) throw new ApiError("Enter your topics first.", 422);
-        const result = await post("/tools/practice", {topics:topics.value, papers:papers.value});
+        const input = {topics: topics.value, papers: papers.value};
+        questions.setAttribute("role", "status");
+        questions.textContent = "Generating five practice questions...";
+        let result;
+        try {
+          result = await post("/tools/practice", input);
+        } catch (error) {
+          questions.textContent = error.message;
+          return;
+        }
+        if (input.topics !== topics.value || input.papers !== papers.value) return;
         questions.replaceChildren(h("strong", {}, "AI draft · Check against your syllabus"), h("p", {}, result.draft));
       }), questions),
     panel("Attendance", h("p", {}, "Use confirmed totals and your college’s percentage rule. This estimate cannot determine exam eligibility."), attendance),

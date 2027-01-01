@@ -88,12 +88,15 @@ def test_ollama_local_only(monkeypatch):
 def test_practice_free_only(client, monkeypatch):
     from app.routes import tools
     monkeypatch.setenv("OPENROUTER_API_KEY1", "fixture")
+    complete = "\n".join(f"{i}. How does recursion work in example {i}?" for i in range(1, 6))
+    replies = iter([("length", "1. What is rec"), ("stop", complete)])
     def reply(url, **kwargs):
+        reason, content = next(replies)
         assert kwargs["json"]["model"] == "openrouter/free"
         return tools.httpx.Response(200, request=tools.httpx.Request("POST",url),
-            json={"choices":[{"message":{"content":"What is recursion?"}}]})
+            json={"choices":[{"finish_reason":reason,"message":{"content":content}}]})
     monkeypatch.setattr(tools.httpx, "post", reply)
-    assert ok(client.post("/api/tools/practice", json={"topics":"Recursion","papers":""}))["draft"] == "What is recursion?"
+    assert ok(client.post("/api/tools/practice", json={"topics":"Recursion","papers":""}))["draft"] == complete.replace("\n", "\n\n")
 
 
 def test_logs_and_attendance(page):
