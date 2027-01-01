@@ -9,7 +9,10 @@ import { suggestion } from "../suggestion.js";
 
 export async function render(main) {
   const [t, subjects] = await Promise.all([get("/today"), get("/subjects")]);
-  main.append(h("div", { class: "page-head" }, h("div", {}, h("h1", {}, "Today"), h("p", { class: "muted" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`))));
+  main.append(h("div", { class: "page-head today-heading" }, h("div", {},
+    h("p", { class: "heading-label" }, "Your study dashboard"),
+    h("h1", {}, "Today"), h("p", { class: "heading-date" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`)),
+    h("div", { class: "heading-art", "aria-hidden": "true" }, h("span"), h("span"), h("span"))));
 
   for (const hday of t.holidays) main.append(h("div", { class: "notice good row apart" },
     h("span", {}, h("strong", {}, hday.title), hday.end_date === t.date ? " · No classes today" : ` · No classes through ${sayDate(hday.end_date)}`),
