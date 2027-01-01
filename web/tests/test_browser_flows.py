@@ -296,9 +296,11 @@ def test_corrected_subject_name_and_messages_without_a_field(page, server):
     expect(page.locator("dialog[open]")).to_have_count(0)
     assert [s["name"] for s in server.call("GET", "/subjects")] == ["Physics"]
     reload(page, server, "#/settings")
-    page.get_by_label("Weekdays, study from").fill("")
+    expect(page.get_by_label("Time zone")).to_have_count(0)
+    expect(page.get_by_label("Weekdays, study from")).to_have_count(0)
+    expect(page.get_by_label("Weekends, study until")).to_have_count(0)
     click(page.locator("main"), "Save settings")
-    expect(page.locator(".form-error")).to_have_text("Enter a time, for example 17:00.")
+    expect(page.locator(".toast")).to_contain_text("Settings saved")
 
 
 def test_every_screen_fits_and_text_is_never_run(page, server, physics):
