@@ -75,7 +75,7 @@ Course names and slot times are not included, because this project has no verifi
 
 ## Showing it to other people
 
-The safest demo is a screen recording, or the app running on your own laptop with sample data. [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) is a two-minute script.
+Use the hosted demo or run the app locally with sample data. [Planner comparison](docs/COMPARISON.md) covers alternatives and potential improvements.
 
 See [the cloud setup guide](docs/ACCOUNTS_AND_CLOUD.md) for configuration and storage details.
 
