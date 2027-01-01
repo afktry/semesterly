@@ -14,7 +14,7 @@ export async function render(main) {
     h("h1", {}, "Today"), h("p", { class: "heading-date" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`))));
 
   for (const hday of t.holidays) main.append(h("div", { class: "notice good row apart" },
-    h("span", {}, h("strong", {}, hday.title), hday.end_date === t.date ? " Â· No classes today" : ` Â· No classes through ${sayDate(hday.end_date)}`),
+    h("span", {}, h("strong", {}, hday.title), hday.end_date === t.date ? ". No classes today" : `. No classes through ${sayDate(hday.end_date)}`),
     button("Edit", () => openItem(hday), { class: "small", "aria-label": `Edit ${hday.title}` })));
   if (!subjects.length) {
     main.append(empty("Start with your timetable", "Add your classes once, then add what is due. Semesterly finds the free time in between and helps you decide what to do first.",
