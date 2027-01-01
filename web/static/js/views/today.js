@@ -77,7 +77,7 @@ function nextClass(c, resume) {
 const WORD = { class: "Class", busy: "Personal", exam: "Exam", session: "Work" };
 function schedule(items) {
   return h("section", { class: "card" }, h("h2", {}, "Today's plan"), items.length ? h("ul", { class: "list" }, items.map((i) => h("li", {},
-    h("span", { class: "when num small" }, i.periods ? [h("time", {}, sayTime(i.start)), " â€“ ", h("time", {}, sayTime(i.end))] : i.start ? sayTime(i.start) : "All day"), h("div", { class: "grow" },
+    h("span", { class: "when num small" }, i.periods ? [h("time", {}, sayTime(i.start)), " to ", h("time", {}, sayTime(i.end))] : i.start ? sayTime(i.start) : "All day"), h("div", { class: "grow" },
       h("button", { class: "link", type: "button", onclick: () => openItem(i) }, i.title), " ", badge(i.done ? "Done" : WORD[i.kind], i.done ? "good" : `kind-${i.kind}`)))))
     : h("p", { class: "muted" }, "Nothing planned today."));
 }
