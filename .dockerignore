@@ -1,0 +1,13 @@
+**
+!web/
+!web/requirements.txt
+!web/app/
+!web/app/**
+!web/static/
+!web/static/**
+!web/sample_data/
+!web/sample_data/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.db*

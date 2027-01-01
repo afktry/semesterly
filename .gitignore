@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Private: never commit real student data or keys
+web/data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+
+# Test output and editors
+web/tests/output/
+.vscode/
+.idea/
+Thumbs.db
+
+# Private project notes and personal exercises
+AI HANDOFF.md
+Claude Code Work.txt
+Build Plan.txt
+My Idea.txt
+HANDOFF.md
+semesterly.py
+docs/LINKEDIN_DRAFT.md

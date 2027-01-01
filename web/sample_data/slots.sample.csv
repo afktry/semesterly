@@ -1,0 +1,6 @@
+slot,campus,term,weekday,start_time,end_time,source,verified
+SX1,Sample Campus,Sample Term,Monday,09:00,09:50,"Semesterly sample data, not real",0
+SX1,Sample Campus,Sample Term,Wednesday,09:00,09:50,"Semesterly sample data, not real",0
+SX2,Sample Campus,Sample Term,Tuesday,10:00,10:50,"Semesterly sample data, not real",0
+SX2,Sample Campus,Sample Term,Thursday,10:00,10:50,"Semesterly sample data, not real",0
+SX3,Sample Campus,Sample Term,Friday,14:00,15:40,"Semesterly sample data, not real",0

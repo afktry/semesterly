@@ -1,0 +1,9 @@
+{
+  "courses": [
+    {"code": "SAMPLE201", "name": "Sample: Signals", "term": "Sample Term", "source": "Semesterly sample data, not real", "verified": 0},
+    {"code": "SAMPLE202", "name": "Sample: Statistics", "term": "Sample Term", "source": "Semesterly sample data, not real", "verified": 0}
+  ],
+  "slots": [
+    {"slot": "SX1", "campus": "Second Sample Campus", "term": "Sample Term", "weekday": "Monday", "start_time": "08:00", "end_time": "08:50", "source": "Semesterly sample data, not real", "verified": 0}
+  ]
+}
