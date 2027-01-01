@@ -51,11 +51,14 @@ export async function render(main) {
     if (!revision.reportValidity()) return;
     if (!lines(topics.value).length) throw new ApiError("Enter at least one topic.", 422);
     const days = (Date.parse(exam.value) - Date.parse(today())) / 86400000;
-    const rows = lines(papers.value).map(line => line.split("|").map(x => x.trim())).filter(r => r[0] && r[1]);
+    const rows = lines(papers.value).map(line => {
+      const [paper, ...question] = line.split("|");
+      return [paper.trim(), question.join("|").trim()];
+    }).filter(r => r[0] && r[1]);
     if (rows.length !== lines(papers.value).length) throw new ApiError("Use Paper name | Question on each line.", 422);
     const ranked = [...new Set(lines(topics.value))].map(topic => {
       const hits = rows.filter(([, q]) => q.toLowerCase().includes(topic.toLowerCase()));
-      return { topic, hits, count: new Set(hits.map(r => r[0])).size };
+      return { topic, hits, count: new Set(hits.map(r => r[0].toLowerCase())).size };
     }).sort((a,b) => b.count - a.count);
     const perDay = Math.ceil(ranked.length / days);
     if (days < 1 || !Number.isFinite(days)) throw new ApiError("Choose a future exam date.", 422);
@@ -64,7 +67,7 @@ export async function render(main) {
       const day = Math.floor(i * days / ranked.length);
       const share = Math.ceil((day + 1) * ranked.length / days) - Math.ceil(day * ranked.length / days);
       return sayDate(addDays(today(), day)) + " · " + topic + " · " + (Number(minutes.value)/share).toFixed(1) +
-        " min · " + count + " papers" + hits.map(r => "\n  " + r.join(" | ")).join("");
+        " min · " + count + (count === 1 ? " paper" : " papers") + hits.map(r => "\n  " + r.join(" | ")).join("");
     }).join("\n");
     const text = (subject.value ? subject.selectedOptions[0].text + "\n" : "") + plan;
     output.replaceChildren(h("p", { class: "hint" }, "Exact topic mentions only. A few papers give limited evidence. This is a first pass, with remaining days for review."),
@@ -101,6 +104,7 @@ export async function render(main) {
     onsave: async d => {
       if (!attendance.reportValidity()) return;
       if (+d.attended > +d.held) throw new ApiError("Check the number attended.", 422);
+      if (!d.course.trim()) throw new ApiError("Enter a course name.", 422);
       const rate = 100 * d.attended / d.held;
       await record("Attendance", today(), d.course + " · " + d.attended + "/" + d.held + " (" + rate.toFixed(2) + "%) · " +
         (rate >= +d.minimum ? "Meets" : "Below") + " " + d.minimum + "% minimum");
@@ -112,6 +116,7 @@ export async function render(main) {
     if (!state.digest) return;
     try {
       const items = await get("/tools/digest");
+      if (!state.digest) return;
       if (!items.length) digest.append("No new stories in the past seven days.");
       for (const item of items) digest.append(h("a", { href: item.link, target: "_blank", rel: "noreferrer" }, item.title + " · " + item.date));
     } catch (error) { digest.append(error.message); }
@@ -158,5 +163,5 @@ export async function render(main) {
     panel("This week in AI · ScienceDaily", digest),
     h("section", {class:"card"}, history));
   draw();
-  await news();
+  news();
 }

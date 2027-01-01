@@ -147,8 +147,9 @@ def find_row(conn, material_id):
 
 def show(row):
     """What the browser may see: not the name on disk, but whether the file is still there."""
+    from .. import accounts
     stored_name = row.pop("stored_name")
-    return {**row, "available": row["kind"] != "file" or (files_dir() / stored_name).is_file()}
+    return {**row, "available": row["kind"] != "file" or accounts.hosted() or (files_dir() / stored_name).is_file()}
 
 
 def check_assignment(conn, subject_id, assignment_id):
@@ -267,13 +268,14 @@ def upload_file(subject_id: str, id: NewId, assignment_id: str | None = None, up
 
     title = Path(name).stem[:190] + extension
     stored_name = uuid.uuid4().hex + extension
-    final, partial = files_dir() / stored_name, files_dir() / f"{stored_name}.part"
     from .. import accounts, cloud
     hosted = accounts.hosted()
     if hosted and upload.size > 4 * 1024 * 1024:
         fail(413, "Files on the hosted app must be 4 MB or smaller.")
     try:
-        files_dir().mkdir(exist_ok=True)
+        if not hosted:
+            final, partial = files_dir() / stored_name, files_dir() / f"{stored_name}.part"
+            files_dir().mkdir(exist_ok=True)
         with changing(conn, f"Added file {title}") as change:
             if not one_row(conn, "SELECT 1 FROM resources WHERE id = ?", id):
                 upload.file.seek(0)
@@ -286,14 +288,17 @@ def upload_file(subject_id: str, id: NewId, assignment_id: str | None = None, up
                 change.insert("resources", {"id": id, "subject_id": subject_id, "assignment_id": assignment_id, "kind": "file", "title": title,
                                             "stored_name": stored_name, "mime": FILE_TYPES[extension], "size": upload.size, "created_at": clock.stamp()})
     except BaseException as error:
-        final.unlink(missing_ok=True)       # not saved, so do not leave the file behind
+        if not hosted:
+            final.unlink(missing_ok=True)
         if isinstance(error, OSError):
             fail(507, "The file could not be stored. Check that the disk has free space, then try again.")
         raise
     finally:
-        partial.unlink(missing_ok=True)
+        if not hosted:
+            partial.unlink(missing_ok=True)
     try:
-        remove_unused_files(conn)
+        if not hosted:
+            remove_unused_files(conn)
     except sqlite3.OperationalError:
         pass                                # the upload is saved, and the next one tidies up instead
     return {"item": show(find_row(conn, id)), "change": change.summary()}
@@ -304,7 +309,7 @@ def download_file(material_id: str, conn=Depends(get_db, scope="function")):
     row = find_row(conn, material_id)
     if row["kind"] != "file":
         fail(404, "This material has no file to download.")
-    path = files_dir() / row["stored_name"]
+    path = Path(row["stored_name"])
     name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "-", row["title"])      # characters Windows does not allow
     if not name.lower().endswith(path.suffix):                      # the student may have renamed it
         name += path.suffix
@@ -312,6 +317,7 @@ def download_file(material_id: str, conn=Depends(get_db, scope="function")):
     if accounts.hosted():
         return Response(cloud.file_request("GET", row["stored_name"]), media_type=row["mime"],
                         headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(name)})
+    path = files_dir() / path
     if not path.is_file():
         fail(404, "This file is missing from Semesterly's files folder. Delete it here and upload it again.")
     # FileResponse always sends this as a download and encodes the name safely.

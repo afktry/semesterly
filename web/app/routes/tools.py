@@ -62,7 +62,12 @@ def digest(conn=Depends(get_db, scope="function")):
         now = datetime.now(timezone.utc)
         for item in ElementTree.fromstring(bytes(data)).iter("item"):
             link = item.findtext("link", "").strip()
-            published = parsedate_to_datetime(item.findtext("pubDate", ""))
+            try:
+                published = parsedate_to_datetime(item.findtext("pubDate", ""))
+                if published.tzinfo is None:
+                    continue
+            except (TypeError, ValueError, OverflowError):
+                continue
             if (urlparse(link).scheme == "https" and urlparse(link).hostname == "www.sciencedaily.com"
                     and now - timedelta(days=7) <= published <= now):
                 items.append({"title": item.findtext("title"), "link": link, "date": published.date()})
@@ -77,7 +82,11 @@ def document_text(data, name):
             if archive.getinfo("word/document.xml").file_size > 8000000:
                 raise ValueError()
             root = ElementTree.fromstring(archive.read("word/document.xml"))
-            return " ".join(t.text or "" for t in root.iter() if t.tag.endswith("}t"))
+            # Word can split one word across several formatted runs.
+            paragraphs = ["".join(t.text or "" for t in para.iter() if t.tag.endswith("}t"))
+                          for para in root.iter() if para.tag.endswith("}p")]
+            return " ".join(paragraphs) if paragraphs else "".join(
+                t.text or "" for t in root.iter() if t.tag.endswith("}t"))
     if name.endswith(".pdf"):
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))

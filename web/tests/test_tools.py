@@ -117,3 +117,55 @@ def test_logs_and_attendance(page):
     page.get_by_text("Delete", exact=True).first.click()
     page.locator("dialog").get_by_text("Delete", exact=True).click()
     expect(page.locator("main")).not_to_contain_text("80.00%")
+
+
+def test_hosted_documents_without_local_folder(client, subject, monkeypatch):
+    from app import accounts, cloud
+    from app.routes import materials
+    from test_materials import upload, docx
+    store = {}
+    def request(method, name, **kwargs):
+        if method == "POST":
+            store[name] = kwargs["content"]
+        return store[name]
+    monkeypatch.setattr(accounts, "identify", lambda token: {"id":"guest","username":None,"folder":""})
+    monkeypatch.setattr(accounts, "hosted", lambda: True)
+    monkeypatch.setattr(cloud, "file_request", request)
+    monkeypatch.setattr(materials, "files_dir", lambda: (_ for _ in ()).throw(AssertionError("local files")))
+    data = docx(**{"word/document.xml": '<w:document xmlns:w="word"><w:p><w:t>Recur</w:t><w:t>sion</w:t></w:p></w:document>'})
+    item = ok(upload(client, subject, "Notes.docx", data))["item"]
+    assert item["available"]
+    assert client.get("/api/materials/" + item["id"] + "/file").content == data
+    assert ok(client.post("/api/tools/search/" + item["id"], json={"query":"recursion"})) == ["Recursion"]
+
+
+def test_personal_entries(page):
+    page.get_by_text("Student tools", exact=True).click()
+    page.get_by_text("Sleep, meals, fitness and budget", exact=True).click()
+    for category, value in [("Meal","Rice"), ("Fitness","3 km"), ("Sleep","7 hours")]:
+        page.get_by_label("Category").select_option(category)
+        page.get_by_label("Details", exact=True).fill(value)
+        page.get_by_text("Save entry").click()
+        expect(page.locator("main li").first).to_contain_text(value)
+    page.reload()
+    expect(page.locator("main li")).to_have_count(3)
+
+
+def test_text_pdf(client, subject):
+    from test_materials import upload
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, NameObject, DictionaryObject
+    writer = PdfWriter()
+    sheet = writer.add_blank_page(width=400,height=400)
+    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                             NameObject("/Subtype"): NameObject("/Type1"),
+                             NameObject("/BaseFont"): NameObject("/Helvetica")})
+    sheet[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 40 150 Td (Test syllabus) Tj ET")
+    sheet[NameObject("/Contents")] = writer._add_object(stream)
+    buf = io.BytesIO()
+    writer.write(buf)
+    item = ok(upload(client, subject, "Sample.pdf", buf.getvalue()))["item"]
+    assert ok(client.post("/api/tools/search/" + item["id"], json={"query":"syllabus"})) == ["Test syllabus"]
