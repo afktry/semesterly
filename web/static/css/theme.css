@@ -23,11 +23,11 @@
   --deadline: #492d31;
   --shadow: 0 4px 18px rgb(0 0 0 / .24);
 }
-:root[data-theme="dark"] body { background: radial-gradient(ellipse at 90% 0%, #1a3030 0%, transparent 38%), var(--paper); }
+:root[data-theme="dark"] body { background: var(--paper); }
 :root[data-theme="dark"] .top { background: rgb(27 41 47 / .96); }
 :root[data-theme="dark"] .col.is-today { background-color: #203236; }
 :root[data-theme="dark"] .item.busy { background: repeating-linear-gradient(135deg, var(--busy) 0 8px, #38464e 8px 10px); }
-:root[data-theme="dark"] .btn.primary { background: linear-gradient(135deg, #087767, #075849); color: white; }
+:root[data-theme="dark"] .btn.primary { background: #087767; border-color: #087767; color: white; }
 :root[data-theme="dark"] .btn.primary:hover { background: #075849; }
 :root[data-theme="dark"] .marked { color: #172d30; }
 :root[data-theme="dark"] .badge.sample, :root[data-theme="dark"] #bell.has,

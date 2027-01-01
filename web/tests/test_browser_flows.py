@@ -197,7 +197,7 @@ def test_one_continuous_lab_and_separate_period_edits(page, server):
     reload(page, server)
     schedule = main.locator("section").filter(has=page.get_by_role("heading", name="Today's plan"))
     expect(schedule.locator("li")).to_have_count(1)
-    expect(schedule.locator(".when")).to_contain_text("11:40 am – 1:20 pm")
+    expect(schedule.locator(".when")).to_contain_text("11:40 am to 1:20 pm")
 
 
 def test_change_one_class_only(page, server, physics):

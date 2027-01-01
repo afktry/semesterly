@@ -230,9 +230,8 @@ def redirect_page(request: Request):
     <script src="https://accounts.google.com/gsi/client" async defer></script></head>
     <body class="signin-page"><main class="card account-screen signin-card">
     <div class="signin-brand"><img src="/icon.svg" width="32" height="32" alt=""> Semesterly</div>
-    <div class="signin-intro"><p class="signin-eyebrow">Student planner</p>
-    <h1>Your semester, organized.</h1>
-    <p>Bring your timetable, assignments and study plans together in one place.</p></div>
+    <div class="signin-intro"><h1>Sign in to Semesterly</h1>
+    <p>Access your timetable, assignments and study plans.</p></div>
     <div id="g_id_onload" data-client_id="{client_id}" data-login_uri="{target}"
       data-ux_mode="redirect" data-nonce="{nonce}"></div>
     <div class="g_id_signin" data-type="standard" data-text="continue_with"></div>

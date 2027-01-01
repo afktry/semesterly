@@ -1,6 +1,6 @@
 # Semesterly
 
-A study planner for college students. When you have a free hour between classes, it answers three questions: what is due, what can I realistically finish in this hour, and where do I start?
+A study planner for college students. Semesterly combines a timetable, assignments and planned study sessions in a calendar, with a Today view for upcoming work.
 
 **Live demo:** [Open Semesterly](https://semesterly-student-planner.vercel.app)
 
@@ -9,17 +9,13 @@ For local development and storage details, see [Accounts and cloud setup](docs/A
 
 ![Semesterly Today dashboard](docs/screenshots/today.png)
 
-## The problem
+## Example workflow
 
-Deadlines, timetables and personal commitments live in different apps. A calendar shows when things are due, but not when the work will happen. When a plan falls apart on Wednesday, nothing helps you fix it before Friday.
-
-## How it works
-
-1. Add your classes, from a timetable image or by hand.
-2. Add a lab report due Friday at 5 pm, and plan the outline for Wednesday.
-3. Wednesday fills up. Semesterly suggests a free slot on Thursday and says why it fits. Nothing moves until you accept.
-4. The Friday deadline never changes by itself.
-5. Start a focus session from the calendar, finish the work, submit it where your college asks, then mark it submitted. The reminder stays on until you do.
+1. Import a timetable or enter classes manually.
+2. Add a lab report due Friday and plan its outline for Wednesday.
+3. If Wednesday becomes busy, review a suggested alternative slot. Accept it to move the work session.
+4. The report deadline stays on Friday unless you edit it.
+5. Start a focus session, then mark the work complete and submitted separately.
 
 ## What works
 
@@ -33,12 +29,11 @@ Deadlines, timetables and personal commitments live in different apps. A calenda
 - Timetable import with a review step, plus full manual setup
 - Undo for changes to the plan
 - Light and dark themes, with a saved preference on each device
-- A responsive interface with a clear Today priority list, consistent actions and a focused Google sign-in screen
-- Holiday notices and class times shown with clean, readable text
+- Holiday and semester-break dates that skip scheduled classes
 
 ## Interface
 
-The Today dashboard highlights the next action, with classes and deadlines close at hand. The weekly calendar shows planned work alongside classes. The interface uses restrained colors, readable type and consistent spacing in light and dark mode.
+Today lists priority work, the next class and upcoming deadlines. The week view displays classes and work sessions on the same calendar.
 
 The screenshots use invented sample data from a local instance. Hosted users sign in with Google to access their own planner.
 
@@ -80,9 +75,9 @@ Course names and slot times are not included, because this project has no verifi
 - No student has tried it yet. The plan for that is in [docs/STUDENT_TRIAL.md](docs/STUDENT_TRIAL.md).
 - Marking something submitted is your own record. Nothing is uploaded to a college portal.
 
-## Showing it to other people
+## Further reading
 
-Use the hosted demo or run the app locally with sample data. [Planner comparison](docs/COMPARISON.md) covers alternatives and potential improvements.
+[Planner comparison](docs/COMPARISON.md) covers alternatives and potential improvements.
 
 See [the cloud setup guide](docs/ACCOUNTS_AND_CLOUD.md) for configuration and storage details.
 
@@ -91,12 +86,12 @@ See [the cloud setup guide](docs/ACCOUNTS_AND_CLOUD.md) for configuration and st
 A small Python server (FastAPI), one SQLite file, and plain HTML, CSS and JavaScript with no build step.
 
 - **Why no framework in the browser:** every file can be read as it is, and there is nothing to compile.
-- **Why its own calendar grid:** it is about 200 lines, works with a keyboard, and keeps the page free of a large library.
+- **Why its own calendar grid:** it supports keyboard interaction without a calendar library.
 - **Why SQLite:** the whole plan is one file that needs no setup.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how the parts fit. [docs/WALKTHROUGHS.md](docs/WALKTHROUGHS.md) follows one click at a time through the code. [docs/ROADMAP.md](docs/ROADMAP.md) lists what is planned and not built.
 
-The interface styles live in `web/static/css`, including shared design and theme styles. The browser tests cover responsive navigation and theme persistence.
+Shared styles and themes live in `web/static/css`. Browser tests cover responsive navigation and theme persistence.
 
 The font is [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), under the SIL Open Font License. Semesterly is available under the [MIT License](LICENSE).
 

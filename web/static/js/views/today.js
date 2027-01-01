@@ -10,7 +10,6 @@ import { suggestion } from "../suggestion.js";
 export async function render(main) {
   const [t, subjects] = await Promise.all([get("/today"), get("/subjects")]);
   main.append(h("div", { class: "page-head today-heading" }, h("div", {},
-    h("p", { class: "heading-label" }, "Daily overview"),
     h("h1", {}, "Today"), h("p", { class: "heading-date" }, `${sayLongDay(t.date)}, ${sayTime(t.time)}`))));
 
   for (const hday of t.holidays) main.append(h("div", { class: "notice good row apart" },
